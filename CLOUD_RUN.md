@@ -9,7 +9,7 @@ Cloud Run-tjänsten. Ingen Dockerfile behövs för detta flöde.
 1. Skapa/välj Cloud Run-tjänsten och koppla GitLab-repot till en Cloud Build-trigger.
    Välj **befintlig Cloud Build-konfigurationsfil** och ange `cloudbuild.yaml`.
 2. Kontrollera substitutionerna i YAML eller ange dem i triggern:
-   - `_SERVICE`: `windsurf` — måste matcha din Cloud Run-tjänst.
+   - `_SERVICE`: `vara-spots-service` — måste matcha din Cloud Run-tjänst.
    - `_REGION`: `europe-west1`.
    - `_REPOSITORY`: `cloud-run-source-deploy` — ett befintligt Docker-repository
      i Artifact Registry i samma region. Skapa det om det saknas.
@@ -24,7 +24,8 @@ Cloud Run-tjänsten. Ingen Dockerfile behövs för detta flöde.
    Konfigurera dem innan första appstarten; de ska inte vara byggvariabler.
 5. Använd port 8080 och lämna Cloud Runs fält för containerkommando och argument tomma
    så att Buildpacks startkommando används. Välj publik åtkomst om kartan ska vara publik.
-   Inställningar för minne, skalning och nätverk görs i Cloud Run.
+   Inställningar för minne och nätverk görs i Cloud Run. Deploymentsteget sätter
+   skalningen på tjänstenivå till min 1 och max 1 instans för att begränsa kostnaden.
 
 Atlas måste tillåta nätverksanslutningen från Cloud Run. Om du väljer vanlig dynamisk
 utgående IP behöver Atlas tillåta `0.0.0.0/0`; det öppnar nätverksåtkomsten men behåller
@@ -39,8 +40,8 @@ Buildpacks använder Java 17 och kör `./gradlew clean build --no-daemon`.
 inklusive bibliotek och statiska webbfiler, behövs i bilden.
 
 Vid push på triggerns valda gren byggs och publiceras bilden innan deploymentsteget körs.
-Deploymentsteget byter bilden; hemligheter, miljövariabler och andra manuella
-Cloud Run-inställningar anges inte av YAML-filen.
+Deploymentsteget byter bilden och sätter min 1 och max 1 instans. Hemligheter,
+miljövariabler och övriga manuella Cloud Run-inställningar anges inte av YAML-filen.
 
 Efter deployment: öppna kartan och kontrollera `/q/health/ready` samt `/settings`.
 Cloud Build måste köras i ditt projekt för att verifiera GitLab-koppling och IAM.
